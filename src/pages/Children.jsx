@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Empty, ErrorBox, Icon, Loader, PageHead, useToast } from '../components/ui';
-import { calcAge, fullName, groupsOf, gradeLabel, trainingDuration } from '../lib/format';
+import { calcAge, fmtDate, fullName, groupsOf, gradeLabel, trainingDuration } from '../lib/format';
 import { useQuery } from '../lib/hooks';
 import BeltIcon from '../components/BeltIcon';
 import BulkChildren from '../components/BulkChildren';
@@ -28,6 +28,14 @@ export default function Children() {
     async () => (await list('children')).sort(byName),
     [],
   );
+
+  const { data: lastPaid } = useQuery(async () => {
+    const last = new Map();
+    for (const p of await list('payments').catch(() => [])) {
+      if (p.paid_on && (!last.has(p.child_id) || p.paid_on > last.get(p.child_id))) last.set(p.child_id, p.paid_on);
+    }
+    return last;
+  }, []);
 
   const { data: medals } = useQuery(() => recentChildMedals().catch(() => ({ for: () => [] })), []);
 
@@ -120,6 +128,9 @@ export default function Children() {
                   <div className="row-sub">
                     {calcAge(c.birth_date)} yaş · {gradeLabel(c.grade)}
                     {c.school ? `, ${c.school}` : ''} · {trainingDuration(c.joined_at)}{c.training_time ? ` · ${c.training_time}` : ''}
+                  </div>
+                  <div className="row-sub">
+                    {lastPaid?.get(c.id) ? `Son ödəniş: ${fmtDate(lastPaid.get(c.id))}` : 'Ödəniş yoxdur'}
                   </div>
                 </div>
                 {c.status === 'passiv' ? (
