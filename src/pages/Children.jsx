@@ -129,7 +129,7 @@ export default function Children() {
                     {calcAge(c.birth_date)} yaş · {gradeLabel(c.grade)}
                     {c.school ? `, ${c.school}` : ''} · {trainingDuration(c.joined_at)}{c.training_time ? ` · ${c.training_time}` : ''}
                   </div>
-                  <div className="row-sub">
+                  <div className={`row-sub row-paid${lastPaid?.get(c.id) ? '' : ' none'}`}>
                     {lastPaid?.get(c.id) ? `Son ödəniş: ${fmtDate(lastPaid.get(c.id))}` : 'Ödəniş yoxdur'}
                   </div>
                 </div>
